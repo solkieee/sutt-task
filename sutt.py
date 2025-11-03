@@ -18,10 +18,24 @@ class Room:
         return hour not in self.booked_hours
 
     def info(self):
-        print("Room No:", self.room_no "\n" "Building:", self.building "\n" "Capacity:", self.capacity "\n" Booked Hours:", sorted(room1.booked_hours))
-
-
+        print(f"Room No: {self.room_no}\nBuilding: {self.building}\nCapacity: {self.capacity}\nBooked Hours: {sorted(self.booked_hours)}")
 rooms={}
+
+def load_rooms(filename='bookings.csv'):
+    with open(filename, newline='') as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            booked = row['booked_hours'].split(';') if row['booked_hours'] else []
+            room = Room(row['room_no'], row['building'], row['capacity'], booked)
+            rooms[room.room_no] = room
+
+def save_rooms(filename='bookings.csv'):
+    with open(filename, 'w', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow(['room_no', 'building', 'capacity', 'booked_hours'])
+        for room in rooms.values():
+            writer.writerow(room.to_csv_row())
+
 def newroom (room_no, building, capacity):
     if room_no in rooms:
         raise Exception ("Room already exists.")
@@ -31,8 +45,8 @@ def newroom (room_no, building, capacity):
 
 def bookroom (room_no, hour):
     if room_no in rooms:
-        if hour>=0 and hour=<23:
-            bookhour(room_no, hour)
+        if hour>=0 and hour<=23:
+            rooms[room_no].bookhour(room_no, hour)
         else:
             print("Invalid hour.")
     else:
@@ -51,6 +65,7 @@ def find_rooms(building=None, min_capacity=None, free_hour=None):
     if not results:
         print("No rooms found.")
     else:
-        print({len(results)} "rooms found:")
+        print(f"{len(results)} rooms found:")
         for room in results:
-            print("{room.room_no} ({room.building}, Capacity: {room.capacity}) \n")
+            print(f"{room.room_no} ({room.building}, Capacity: {room.capacity}) \n")
+
